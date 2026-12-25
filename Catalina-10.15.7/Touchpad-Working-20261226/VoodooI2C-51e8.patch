@@ -1,0 +1,202 @@
+diff --git a/VoodooI2C/VoodooI2C/Info.plist b/VoodooI2C/VoodooI2C/Info.plist
+index 3d2899a..a805381 100644
+--- a/VoodooI2C/VoodooI2C/Info.plist
++++ b/VoodooI2C/VoodooI2C/Info.plist
+@@ -547,6 +547,21 @@
+ 			<key>IOProviderClass</key>
+ 			<string>IOPCIDevice</string>
+ 		</dict>
++		<key>TTGAthenaI2C0Lake</key>
++		<dict>
++			<key>CFBundleIdentifier</key>
++			<string>com.alexandred.VoodooI2C</string>
++			<key>IOClass</key>
++			<string>VoodooI2CPCILakeController</string>
++			<key>IOPCIMatch</key>
++			<string>0x51e88086</string>
++			<key>IOProbeScore</key>
++			<integer>9999</integer>
++			<key>IOProviderClass</key>
++			<string>IOPCIDevice</string>
++			<key>TTGAthena51e8</key>
++			<true/>
++		</dict>
+ 	</dict>
+ 	<key>NSHumanReadableCopyright</key>
+ 	<string>Copyright © 2020 Alexandre Daoud. All rights reserved.</string>
+diff --git a/VoodooI2C/VoodooI2C/VoodooI2CController/Athena51e8Power.hpp b/VoodooI2C/VoodooI2C/VoodooI2CController/Athena51e8Power.hpp
+new file mode 100644
+index 0000000..5fba0c7
+--- /dev/null
++++ b/VoodooI2C/VoodooI2C/VoodooI2CController/Athena51e8Power.hpp
+@@ -0,0 +1,21 @@
++#pragma once
++#include <stdint.h>
++namespace Athena51e8Power {
++inline bool validIdentity(uint16_t vendor, uint16_t device, bool scoped) {
++    return vendor == 0x8086 && device != 0 && device != 0xffff && (!scoped || device == 0x51e8);
++}
++inline bool validCapability(uint32_t cap, uint8_t offset) {
++    // Conventional capability pointer: DWORD aligned, entire PMCSR in first 256 bytes.
++    return (cap & 0xff) == 0x01 && offset >= 0x40 && offset <= 0xf8 && (offset & 3) == 0;
++}
++inline uint8_t pmcsrOffset(uint32_t cap, uint8_t offset) {
++    return validCapability(cap, offset) ? static_cast<uint8_t>(offset + 4) : 0;
++}
++inline bool isD0(uint16_t pmcsr) {
++    return pmcsr != 0xffff && (pmcsr & 3) == 0;
++}
++inline uint16_t d0Value(uint16_t pmcsr) {
++    // Preserve control bits; do not acknowledge PME_Status (write-one-to-clear).
++    return static_cast<uint16_t>(pmcsr & ~0x8003u);
++}
++}
+diff --git a/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCIController.cpp b/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCIController.cpp
+index e7f217c..6d532cb 100644
+--- a/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCIController.cpp
++++ b/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCIController.cpp
+@@ -11,13 +11,14 @@
+ #define super VoodooI2CController
+ OSDefineMetaClassAndStructors(VoodooI2CPCIController, VoodooI2CController);
+ 
+-void VoodooI2CPCIController::configurePCI() {
++bool VoodooI2CPCIController::configurePCI() {
+     IOLog("%s::%s Set PCI power state D0\n", getName(), physical_device.name);
+     auto pci_device = physical_device.pci_device;
+     pci_device->enablePCIPowerManagement(kPCIPMCSPowerStateD0);
+ 
+     pci_device->setBusMasterEnable(true);
+     pci_device->setMemoryEnable(true);
++    return true;
+ }
+ 
+ IOReturn VoodooI2CPCIController::getACPIDevice() {
+@@ -54,7 +55,7 @@ IOReturn VoodooI2CPCIController::setPowerState(unsigned long whichState, IOServi
+         }
+     } else {
+         if (!physical_device.awake) {
+-            configurePCI();
++            if (!configurePCI()) return kIOPMAckImplied;
+             if (mapMemory() != kIOReturnSuccess)
+                 IOLog("%s::%s Could not map memory\n", getName(), physical_device.name);
+             skylakeLPSSResetHack();
+@@ -82,7 +83,7 @@ bool VoodooI2CPCIController::start(IOService* provider) {
+         return false;
+     }
+ 
+-    configurePCI();
++    if (!configurePCI()) return false;
+ 
+     if (mapMemory() != kIOReturnSuccess) {
+         IOLog("%s::%s Could not map memory\n", getName(), physical_device.name);
+diff --git a/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCIController.hpp b/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCIController.hpp
+index da35c7c..c1dba09 100644
+--- a/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCIController.hpp
++++ b/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCIController.hpp
+@@ -31,7 +31,7 @@ class EXPORT VoodooI2CPCIController : public VoodooI2CController {
+      * enforcing PCI power state D0. It then enables the PCI bus master and the memory banks.
+      */
+ 
+-    virtual void configurePCI();
++    virtual bool configurePCI();
+ 
+  private:
+     /* Finds the ACPI device associated to the PCI provider
+diff --git a/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCILakeController.cpp b/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCILakeController.cpp
+index 71bc029..792bb1b 100644
+--- a/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCILakeController.cpp
++++ b/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCILakeController.cpp
+@@ -7,12 +7,41 @@
+ //
+ 
+ #include "VoodooI2CPCILakeController.hpp"
++#include "Athena51e8Power.hpp"
+ 
+ OSDefineMetaClassAndStructors(VoodooI2CPCILakeController, VoodooI2CPCIController);
+ 
+-void VoodooI2CPCILakeController::configurePCI() {
++bool VoodooI2CPCILakeController::configurePCI() {
+     IOLog("%s::%s Set PCI power state D0\n", getName(), physical_device.name);
+     auto pci_device = physical_device.pci_device;
++    const UInt16 vendor = pci_device->configRead16(static_cast<UInt8>(kIOPCIConfigVendorID));
++    const UInt16 device = pci_device->configRead16(static_cast<UInt8>(kIOPCIConfigDeviceID));
++    const bool scoped = getProperty("TTGAthena51e8") != nullptr;
++    if (!Athena51e8Power::validIdentity(vendor, device, scoped)) return false;
++    if (device == 0x51e8) {
++        UInt8 offset = 0;
++        const UInt32 capability = pci_device->findPCICapability(kIOPCIPowerManagementCapability, &offset);
++        const UInt8 pmcsr = Athena51e8Power::pmcsrOffset(capability, offset);
++        if (pmcsr == 0) {
++            IOLog("%s::%s valid PCI PM capability not found; skipping controller\n", getName(), physical_device.name);
++            return false;
++        }
++        const UInt16 old = pci_device->configRead16(pmcsr);
++        if (old == 0xffff) return false;
++        pci_device->enablePCIPowerManagement(kPCIPMCSPowerStateD0);
++        const UInt16 current = pci_device->configRead16(pmcsr);
++        if (current == 0xffff) return false;
++        if (!Athena51e8Power::isD0(current)) {
++            pci_device->configWrite16(pmcsr, Athena51e8Power::d0Value(current));
++        }
++        if (!Athena51e8Power::isD0(pci_device->configRead16(pmcsr))) {
++            IOLog("%s::%s PCI PM D0 readback failed; skipping controller\n", getName(), physical_device.name);
++            return false;
++        }
++        pci_device->setBusMasterEnable(true);
++        pci_device->setMemoryEnable(true);
++        return true;
++    }
+     pci_device->enablePCIPowerManagement(kPCIPMCSPowerStateD0);
+ 
+     /* Apply Forcing D0 patch which modify 0x80 below to your findings.
+@@ -26,4 +55,5 @@ void VoodooI2CPCILakeController::configurePCI() {
+ 
+     pci_device->setBusMasterEnable(true);
+     pci_device->setMemoryEnable(true);
++    return true;
+ }
+diff --git a/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCILakeController.hpp b/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCILakeController.hpp
+index de3825e..de5f771 100644
+--- a/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCILakeController.hpp
++++ b/VoodooI2C/VoodooI2C/VoodooI2CController/VoodooI2CPCILakeController.hpp
+@@ -20,6 +20,6 @@ class EXPORT VoodooI2CPCILakeController : public VoodooI2CPCIController {
+     OSDeclareDefaultStructors(VoodooI2CPCILakeController);
+ 
+  private:
+-    void configurePCI() APPLE_KEXT_OVERRIDE;
++    bool configurePCI() APPLE_KEXT_OVERRIDE;
+ };
+ #endif /* VoodooI2CPCILakeController_hpp */
+diff --git a/athena-51e8-power-test.cpp b/athena-51e8-power-test.cpp
+new file mode 100644
+index 0000000..60e6853
+--- /dev/null
++++ b/athena-51e8-power-test.cpp
+@@ -0,0 +1,27 @@
++#include "VoodooI2C/VoodooI2C/VoodooI2CController/Athena51e8Power.hpp"
++#include <cassert>
++int main() {
++ using namespace Athena51e8Power;
++ assert(validIdentity(0x8086,0x51e8,true));
++ assert(validIdentity(0x8086,0x06e8,false));
++ assert(!validIdentity(0x8086,0x06e8,true));
++ assert(!validIdentity(0xffff,0xffff,true));
++ assert(!validIdentity(0x8086,0xffff,false));
++ assert(validCapability(0x00000001,0x80));
++ assert(validCapability(0x00000001,0x70)); // old fixed 0x84 would be wrong
++ assert(pmcsrOffset(1,0x70)==0x74);
++ assert(pmcsrOffset(1,0x80)==0x84);
++ assert(pmcsrOffset(0,0)==0);
++ assert(pmcsrOffset(1,0xfc)==0);
++ assert(pmcsrOffset(0xffffffff,0x80)==0);
++ assert(!validCapability(0,0));
++ assert(!validCapability(0xffffffff,0x80));
++ assert(!validCapability(0x00000005,0x80));
++ assert(!validCapability(1,0x20));
++ assert(!validCapability(1,0x82));
++ assert(!validCapability(1,0xfc));
++ assert(d0Value(0x8103)==0x0100); // preserve PME enable, W1C status left unacknowledged
++ assert(isD0(0x0100));
++ assert(!isD0(0xffff));
++ assert(!isD0(0x0003));
++}
