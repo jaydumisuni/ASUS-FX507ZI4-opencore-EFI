@@ -47,8 +47,8 @@ All four physical USB ports negotiated **5 Gbps SuperSpeed simultaneously** usin
 
 ### Other current verified progress
 
-- Native Intel Wi-Fi autojoin, native CPU profile and keyboard illumination brightness were physically validated. Static blue keyboard lighting was also demonstrated; complete RGB colour/effects and native illumination OSD remain pending.
-- Touchpad cursor movement, gestures and physical click handling passed physical tests. Speaker output, volume/mute keys and webcam were also observed working. The owner confirmed built-in microphone operation.
+- Native Intel Wi-Fi autojoin, native CPU profile and keyboard illumination brightness were physically validated. Static blue keyboard lighting and native Aura button cycling were physically verified. User-selectable colours and native illumination settings/OSD remain pending.
+- Touchpad cursor movement, gestures, physical clicks and both supported secondary-click modes (bottom-right and two-finger, selectable in native settings) passed physical tests. Speaker output, volume/mute keys and webcam were also observed working. The owner confirmed built-in microphone operation.
 - Native Iris Xe graphics acceleration/Metal, display brightness, external display routing, full AirDrop/Thunderbolt functionality, and battery efficiency/charging behavior remain under development. Battery reporting is not equivalent to qualified battery life.
 
 ## Updates (historical)
@@ -89,13 +89,13 @@ Current physical qualification: macOS Catalina 10.15.7 (19H15). ✅ = verified f
  | Audio | ✅ Speakers and volume/mute keys verified; other audio routes pending | Realtek HDA |
  | Microphone | ✅ Built-in microphone operation confirmed by owner | Integrated Microphone |
  | Internal Screen | ⚠️ 1920×1080 basic output verified; native acceleration, display brightness and 144Hz operation pending | 15.6" 1920x1080 144Hz |
- | Trackpad | ✅ Cursor, gestures and physical clicks verified; two-finger right-click works, Force Click disabled | I2C ELAN1201 |
+ | Trackpad | ✅ Cursor, gestures, clicks and selectable two-finger/bottom-right secondary click verified; Force Click disabled | I2C ASUF1204 (2808:0202) |
  | Keyboard | ✅ Keyboard and volume keys working; illumination brightness verified | Integrated keyboard |
- | Keyboard RGB | ⚠️ Brightness keys and static blue verified; full colour/effects and native illumination OSD pending | ASUS keyboard lighting |
+ | Keyboard RGB | ⚠️ Brightness keys, static blue and native Aura cycling verified; colour selection and native settings/OSD pending | ASUS keyboard lighting |
  | USB | ✅ All four physical ports negotiated 5 Gbps simultaneously; 480 Mbps backward compatibility verified | 2 × USB-A, 2 × USB-C |
  | USB-C DisplayPort | ⚠️ Conventional USB SuperSpeed works; 10 Gbps and external display routing pending | USB 3.2 Gen 2 Type-C / DP |
  | Thunderbolt 4 | ⚠️ Conventional USB SuperSpeed verified; native 40 Gbps Thunderbolt/USB4 tunneling pending | Intel Alder Lake-P Thunderbolt 4 |
- | Battery | ⚠️ Battery reporting works; charging limit, consumption and battery life still being qualified | Internal battery |
+ | Battery | ⚠️ Battery health matches Windows; firmware accepted 80% charge-limit request; physical cutoff and battery life pending | Internal battery |
  | dGPU | 🚫 Current native Catalina driver unsupported | NVIDIA® GeForce RTX™ 4070 Laptop GPU (321 AI TOPs) |
 
 ## Feature status
@@ -114,7 +114,8 @@ Current physical qualification: macOS Catalina 10.15.7 (19H15). ✅ = verified f
 - [ ] Native display refresh rate settings
 - [ ] Sleep & wake qualification
 - [ ] 10 Gbps USB-C and 40 Gbps Thunderbolt/USB4
-- [ ] Full RGB effects, illumination OSD and AirDrop
+- [ ] User-selectable RGB colours and native illumination settings/OSD
+- [ ] AirDrop
  ### macOS
  * [Hackintool: The Swiss army knife of vanilla Hackintoshing.](https://github.com/headkaze/Hackintool)
  * [How to download a full ‘Install macOS’ gibMacOS https://www.youtube.com/watch?v=8F8URyHxkaE
