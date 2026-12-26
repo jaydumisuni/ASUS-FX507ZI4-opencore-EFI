@@ -13,18 +13,45 @@ Most of the work to get this to work was done by MaLd0n, which can be found here
 https://www.olarila.com/topic/12233-eblogexitbsstart-error-opencore-big-sur-111/?tab=comments#comment-138034
 All credits for the DSDT file go to him.
 
-**macOS Version: Catalina version 10.15**
+**macOS Version: Catalina 10.15.7 (19H15)**
 
 **OpenCore Version: [1.0.4 Offical](https://github.com/acidanthera/OpenCorePkg/releases/tag/1.0.4)**
 
-MacOS on Asus FX506L
+Historical notes from earlier ASUS TUF configurations (not current FX507ZI4 validation)
 
  MacOS Catalina 10.15 tested,  11.1 Big Sur should work as the insaller loads
  :-------------------------:
 my efi goes from Asus FX507ZI4 Alder lake 1.7z to Asus FX507ZI4 Alder lake 2.7z
  woriking on with 3 with a few patch will upload it 
  
- ## Updates
+## Current Catalina qualification (2026-12-26)
+
+The latest external EFI was physically booted on the FX507ZI4 with Catalina 10.15.7 (19H15). The results below are for this tested machine and candidate, not a claim that every older EFI archive or every feature works.
+
+### USB port qualification
+
+All four physical USB ports negotiated **5 Gbps SuperSpeed simultaneously** using external storage. Both USB-A ports and both USB-C ports passed conventional USB data-link testing, including the USB port on the Thunderbolt 4 connector.
+
+| Physical port | OEM maximum | Observed on Catalina | Status |
+| --- | --- | --- | --- |
+| USB-A 1 | USB 3.2 Gen 1, 5 Gbps | 5 Gbps | ✅ Verified |
+| USB-A 2 | USB 3.2 Gen 1, 5 Gbps | 5 Gbps | ✅ Verified |
+| USB-C (USB 3.2 Gen 2 / DisplayPort) | 10 Gbps | 5 Gbps | ✅ SuperSpeed; 10 Gbps not yet verified |
+| USB-C (Thunderbolt 4 / DisplayPort) | 40 Gbps Thunderbolt | 5 Gbps conventional USB | ✅ USB SuperSpeed; Thunderbolt tunneling not yet verified |
+
+- USB 2.0 backward compatibility was also observed: a connected Redmi Note 12R negotiated 480 Mbps.
+- The Lexar USB3 flash drive initially negotiated 480 Mbps on one port but later negotiated 5 Gbps on the same USB-A path; a known SuperSpeed SanDisk device also passed on that path. The port is not capped at USB 2.0.
+- Both USB controllers are recognized; the current USBToolBox/UTBMap configuration matches the active port map. The HS companion ports remain enabled for backwards compatibility.
+- These figures are **negotiated link rates**, not measured file transfer speeds. 10 Gbps USB-C, 40 Gbps Thunderbolt/USB4 tunneling, DisplayPort and HDMI routing remain separate qualification items.
+- Port specifications: [ASUS FX507Z service guide](https://dlcdnets.asus.com/pub/ASUS/GamingNB/FX507ZI/FX507Z_Service_guide_v1.5_20231129_FX507VI_V_U_FX507ZI_V_U--NR-R2R.pdf), [ASUS TUF Gaming F15 tech specs](https://www.asus.com/wa/laptops/for-gaming/tuf-gaming/asus-tuf-gaming-f15-2023/techspec/).
+
+### Other current verified progress
+
+- Native Intel Wi-Fi autojoin, native CPU profile and keyboard illumination brightness were physically validated. Static blue keyboard lighting was also demonstrated; complete RGB colour/effects and native illumination OSD remain pending.
+- Touchpad cursor movement, gestures and physical click handling passed physical tests. Speaker output, volume/mute keys and webcam were also observed working.
+- Native Iris Xe graphics acceleration/Metal, display brightness, external display routing, full AirDrop/Thunderbolt functionality, and battery efficiency/charging behavior remain under development. Battery reporting is not equivalent to qualified battery life.
+
+## Updates (historical)
 - 2021-06-03
 Upgraded to MacOS 11.4 - USBports kext added - needed to make USB work
 Updated OpenCore to 0.6.9 , Lilu 1.5.3 and WhateverGreen - modified config.plist for black screen delay
@@ -43,7 +70,7 @@ Added older WhateverGreen to fix backlight black for 3 minutes.
  
  * Go to https://chriswayg.gitbook.io/opencore-visual-beginners-guide/advanced-topics/using-alder-lake (**Official Guide**)
 
- ## ## System Information 💻
+ ## System Information 💻
  
  | Part | Functional | Model | 
  | --- | --- | --- |
@@ -52,7 +79,7 @@ Added older WhateverGreen to fix backlight black for 3 minutes.
  | CPU | ✅ |  12th Gen Intel® Core™ i7-12700H Processor 2.3 GHz (24M Cache, up to 4.7 GHz, 14 cores: 6 P-cores and 8 E-cores)|
  | RAM | ✅ | 50GB DDR4-3200 / PC4-25600 DDR4 SDRAM SO-DIMM|
  | SSD | ✅ | 512GB NVMe |
- | iGPU | ✅/🚫 | Intel Iris Xe Graphics (Alder Lake-P 682 GT2) - Integrated Graphics Controller|
+ | iGPU | ⚠️ Basic display only; native acceleration pending | Intel Iris Xe Graphics (Alder Lake-P 682 GT2) - Integrated Graphics Controller|
  | WLAN | ✅ | Intel AX201 Wifi 6 Card |
  | Bluetooth | ✅ | Intel Bluetooth |
  | Ethernet | ✅ | Realtek 8111 Gigabit Ethernet |
@@ -60,26 +87,27 @@ Added older WhateverGreen to fix backlight black for 3 minutes.
  | Audio | ✅ | Realtek HDA |
  | Microphone | ✅  | Integrated Microphone |
  | Internal Screen | ✅ | 15.6" 1920x1080 144Hz |
- | Trackpad | 🚫 | I2C ELAN1201 |
+ | Trackpad | ✅ Cursor, gestures and physical clicks verified | I2C ELAN1201 |
  | Keyboard | ✅ | - |
  | dGPU | 🚫 | NVIDIA® GeForce RTX™ 4070 Laptop GPU (321 AI TOPs) |
  
-## Perfectly Working Features
+## Feature status
 
 - [x] Native Hardware NVRAM
-- [x] USB 3.1 Gen 1
+- [x] USB 5 Gbps SuperSpeed (all four physical ports)
 - [x] Web Camera
-- [x] Battery Percentage
+- [x] Battery percentage (efficiency and charging behavior still being qualified)
 - [x] Audio
 - [x] Eithenet
-- [x] Thunderbolt 
+- [ ] Native Thunderbolt 4 / USB4 tunneling (conventional USB data works)
   
- ## ## Issues & Solutions - [x] Intel Iris Xe
-- [x] Screen Brightness Control
-- [x] Screen Brightness Memoriztion After Reboot
-- [x] Native Screen Refresh Rate Settings-
-- [x] Sleep & Wake
-- [ ] 
+## Issues & Solutions — current qualification pending
+- [ ] Native Intel Iris Xe acceleration / Metal
+- [ ] Display brightness control and retention
+- [ ] Native display refresh rate settings
+- [ ] Sleep & wake qualification
+- [ ] 10 Gbps USB-C and 40 Gbps Thunderbolt/USB4
+- [ ] Full RGB effects, illumination OSD and AirDrop
  ### macOS
  * [Hackintool: The Swiss army knife of vanilla Hackintoshing.](https://github.com/headkaze/Hackintool)
  * [How to download a full ‘Install macOS’ gibMacOS https://www.youtube.com/watch?v=8F8URyHxkaE
@@ -131,12 +159,13 @@ Added older WhateverGreen to fix backlight black for 3 minutes.
  * KEXT required to enable Audio support : `AppleALC.kext`
  * Make sure you inject audio `layout-id = 17` in OpenCore - this is in the current config.plist
  
- ### ELAN Trackpad (TPAD) still working on this 
+ ### ELAN Trackpad (TPAD) — historical setup notes 
  * Using the latest VoodooI2C as of now 2.6.3 with VoodooI2CHID
  * The touchpad works mostly fine, but the buttons only work when the tochpad is touched. both buttons work as left button, so can be used for drag and drop.
  * occassionally there is some delay/tear, right click works by enabling double finger click 
  
- ### Wifi & Bluetooth
+ ### Wifi & Bluetooth — historical setup notes
+ * Current qualification: native Wi-Fi autojoin works. Bluetooth pairing, AirDrop and full continuity testing remain separate checks.
  * In order to get Bluetooth and Wifi working, you can use the drivers from https://github.com/OpenIntelWireless/itlwm for wifi
  * For bluetooth https://github.com/OpenIntelWireless/IntelBluetoothFirmware
  * For the UI, there is HeliPort: https://github.com/OpenIntelWireless/HeliPort
@@ -144,16 +173,16 @@ Added older WhateverGreen to fix backlight black for 3 minutes.
  * add heliport to your startup items under login and hide the orginal with dozer and it's hard to see the difference
  
  ### GPU
+
  ##### iGPU
 
- * HDMI Port :
-    * Long story short, it won't work. Why? Because all display output is hard wired to the NVIDIA GPU. You can confirm this by going into NVIDIA controler panel in Windows and see PhysX, and you can see all display output is wired to the NVIDIA card, while the eDP in screen display is wired to the iGPU. Therefore, since NVIDIA card won't work, also Optimus won't work, the HDMI port or USB-C display output just won't work because the display output is not wired to the iGPU ( and dGPU is disabled) - note this works fine with a USB-c dock that has HDMI/display port on board
-    
+ * The built-in 1920×1080 display currently works through basic framebuffer output; native Intel Iris Xe acceleration and Metal are not yet qualified.
+ * HDMI, USB-C DisplayPort Alt Mode and Thunderbolt DisplayPort tunneling must be validated separately. The captured Intel graphics firmware describes an internal panel and DisplayPort/Type-C paths, but no native Intel HDMI output. The actual external connector GPU routing remains unverified on this candidate.
+
  ##### dGPU
- * NVIDIA GTX1650 is not supported (for now only in High Sierra it seems) and is disabled 
- * [Apple and Nvidia Are Over: NVIDIA drops CUDA support for macOS.](https://gizmodo.com/apple-and-nvidia-are-over-1840015246)
- * Currently, there is nothing we can do. Let's hope Apple and NVIDIA work together again. 
- 
+
+ * NVIDIA GeForce RTX 4070 Laptop GPU is not supported by the current Catalina graphics drivers and remains disabled for this EFI qualification.
+
  ### Power Management
  * seems ok, can be improved by
    [CPUFriendFriend](https://github.com/corpnewt/CPUFriendFriend)
