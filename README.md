@@ -71,26 +71,33 @@ Added older WhateverGreen to fix backlight black for 3 minutes.
  * Go to https://chriswayg.gitbook.io/opencore-visual-beginners-guide/advanced-topics/using-alder-lake (**Official Guide**)
 
  ## System Information 💻
- 
- | Part | Functional | Model | 
+
+Current physical qualification: macOS Catalina 10.15.7 (19H15). ✅ = verified function; ⚠️ = partial or not fully qualified; 🚫 = unsupported/not working.
+
+ | Part | Functional | Model |
  | --- | --- | --- |
- | Machine | ✅ | Asus TUF 15 FX507ZI4 |
+ | Machine | ✅ External EFI boot verified | Asus TUF 15 FX507ZI4 |
  | BIOS | ✅ | 329 |
- | CPU | ✅ |  12th Gen Intel® Core™ i7-12700H Processor 2.3 GHz (24M Cache, up to 4.7 GHz, 14 cores: 6 P-cores and 8 E-cores)|
- | RAM | ✅ | 50GB DDR4-3200 / PC4-25600 DDR4 SDRAM SO-DIMM|
+ | CPU | ✅ Native CPU profile validated | 12th Gen Intel® Core™ i7-12700H Processor (14 cores, 20 threads) |
+ | RAM | ✅ | 50GB DDR4-3200 / PC4-25600 DDR4 SDRAM SO-DIMM |
  | SSD | ✅ | 512GB NVMe |
- | iGPU | ⚠️ Basic display only; native acceleration pending | Intel Iris Xe Graphics (Alder Lake-P 682 GT2) - Integrated Graphics Controller|
- | WLAN | ✅ | Intel AX201 Wifi 6 Card |
- | Bluetooth | ✅ | Intel Bluetooth |
- | Ethernet | ✅ | Realtek 8111 Gigabit Ethernet |
- | Webcam | ✅ | Integrated 720P Webcam |
- | Audio | ✅ | Realtek HDA |
- | Microphone | ✅  | Integrated Microphone |
- | Internal Screen | ✅ | 15.6" 1920x1080 144Hz |
- | Trackpad | ✅ Cursor, gestures and physical clicks verified | I2C ELAN1201 |
- | Keyboard | ✅ | - |
- | dGPU | 🚫 | NVIDIA® GeForce RTX™ 4070 Laptop GPU (321 AI TOPs) |
- 
+ | iGPU | ⚠️ Basic framebuffer display only; native acceleration/Metal pending | Intel Iris Xe Graphics (Alder Lake-P 682 GT2) |
+ | WLAN | ✅ Native Wi-Fi and autojoin verified | Intel AX201 Wi-Fi 6 Card |
+ | Bluetooth | ⚠️ Stereo audio verified; full reconnection and AirDrop/continuity pending | Intel Bluetooth |
+ | Ethernet | ⚠️ Driver attached; physical Ethernet link and throughput not yet qualified | Realtek 8111 Gigabit Ethernet |
+ | Webcam | ✅ Camera physically confirmed working | Integrated 720P Webcam |
+ | Audio | ✅ Speakers and volume/mute keys verified; other audio routes pending | Realtek HDA |
+ | Microphone | ⚠️ Input endpoint detected; microphone recording not yet physically verified | Integrated Microphone |
+ | Internal Screen | ⚠️ 1920×1080 basic output verified; native acceleration, display brightness and 144Hz operation pending | 15.6" 1920x1080 144Hz |
+ | Trackpad | ✅ Cursor, gestures and physical clicks verified; two-finger right-click works, Force Click disabled | I2C ELAN1201 |
+ | Keyboard | ✅ Keyboard and volume keys working; illumination brightness verified | Integrated keyboard |
+ | Keyboard RGB | ⚠️ Brightness keys and static blue verified; full colour/effects and native illumination OSD pending | ASUS keyboard lighting |
+ | USB | ✅ All four physical ports negotiated 5 Gbps simultaneously; 480 Mbps backward compatibility verified | 2 × USB-A, 2 × USB-C |
+ | USB-C DisplayPort | ⚠️ Conventional USB SuperSpeed works; 10 Gbps and external display routing pending | USB 3.2 Gen 2 Type-C / DP |
+ | Thunderbolt 4 | ⚠️ Conventional USB SuperSpeed verified; native 40 Gbps Thunderbolt/USB4 tunneling pending | Intel Alder Lake-P Thunderbolt 4 |
+ | Battery | ⚠️ Battery reporting works; charging limit, consumption and battery life still being qualified | Internal battery |
+ | dGPU | 🚫 Current native Catalina driver unsupported | NVIDIA® GeForce RTX™ 4070 Laptop GPU (321 AI TOPs) |
+
 ## Feature status
 
 - [x] Native Hardware NVRAM
