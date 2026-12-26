@@ -45,6 +45,12 @@ All four physical USB ports negotiated **5 Gbps SuperSpeed simultaneously** usin
 - These figures are **negotiated link rates**, not measured file transfer speeds. 10 Gbps USB-C, 40 Gbps Thunderbolt/USB4 tunneling, DisplayPort and HDMI routing remain separate qualification items.
 - Port specifications: [ASUS FX507Z service guide](https://dlcdnets.asus.com/pub/ASUS/GamingNB/FX507ZI/FX507Z_Service_guide_v1.5_20231129_FX507VI_V_U_FX507ZI_V_U--NR-R2R.pdf), [ASUS TUF Gaming F15 tech specs](https://www.asus.com/wa/laptops/for-gaming/tuf-gaming/asus-tuf-gaming-f15-2023/techspec/).
 
+### Ethernet qualification (2026-12-26)
+
+- The Realtek RTL8111H / RTL8168H controller was physically tested with a 100 Mbps Ethernet peer. The original 2.5.0 driver attached but Auto failed to establish a link; restricting the advertised speed to 100 Mbps worked.
+- A narrowly corrected native RealtekRTL8111 2.5.0 engineering candidate preserves the requested Auto medium separately from the negotiated speed. On Catalina the corrected driver automatically negotiated **100 Mbps full duplex with flow control**, acquired a DHCP lease, passed three gateway pings (0% loss), and completed a wired-interface-bound HTTPS request (HTTP 200, TLS verification successful).
+- This is a verified physical link and connectivity result, not a measured 100 Mbps throughput claim. Gigabit negotiation, repeat reconnects and throughput benchmarking remain to be qualified. The candidate is still under development; older published EFI archives do not automatically contain this fix.
+
 ### Other current verified progress
 
 - Native Intel Wi-Fi autojoin, native CPU profile and keyboard illumination brightness were physically validated. Static blue keyboard lighting and native Aura button cycling were physically verified. User-selectable colours and native illumination settings/OSD remain pending.
@@ -84,7 +90,7 @@ Current physical qualification: macOS Catalina 10.15.7 (19H15). ✅ = verified f
  | iGPU | ⚠️ Basic framebuffer display only; native acceleration/Metal pending | Intel Iris Xe Graphics (Alder Lake-P 682 GT2) |
  | WLAN | ✅ Native Wi-Fi and autojoin verified | Intel AX201 Wi-Fi 6 Card |
  | Bluetooth | ⚠️ Stereo audio verified; full reconnection and AirDrop/continuity pending | Intel Bluetooth |
- | Ethernet | ⚠️ Driver attached; physical Ethernet link and throughput not yet qualified | Realtek 8111 Gigabit Ethernet |
+ | Ethernet | ✅ Auto-negotiated 100 Mbps full duplex; DHCP and wired HTTPS verified; gigabit/throughput pending | Realtek 8111 Gigabit Ethernet |
  | Webcam | ✅ Camera physically confirmed working | Integrated 720P Webcam |
  | Audio | ✅ Speakers and volume/mute keys verified; other audio routes pending | Realtek HDA |
  | Microphone | ✅ Built-in microphone operation confirmed by owner | Integrated Microphone |
@@ -94,7 +100,7 @@ Current physical qualification: macOS Catalina 10.15.7 (19H15). ✅ = verified f
  | Keyboard RGB | ⚠️ Brightness keys, static blue and native Aura cycling verified; colour selection and native settings/OSD pending | ASUS keyboard lighting |
  | USB | ✅ All four physical ports negotiated 5 Gbps simultaneously; 480 Mbps backward compatibility verified | 2 × USB-A, 2 × USB-C |
  | USB-C DisplayPort | ⚠️ Conventional USB SuperSpeed works; 10 Gbps and external display routing pending | USB 3.2 Gen 2 Type-C / DP |
- | Thunderbolt 4 | ⚠️ Conventional USB SuperSpeed verified; native 40 Gbps Thunderbolt/USB4 tunneling pending | Intel Alder Lake-P Thunderbolt 4 |
+ | Thunderbolt 4 | ⚠️ Conventional USB SuperSpeed and ten firmware diagnostic fields verified; native controller ownership and 40 Gbps tunneling pending | Intel Alder Lake-P Thunderbolt 4 |
  | Battery | ✅ Battery health matches Windows; physical 80% charge cutoff and accurate native percentage verified; final battery-life tuning pending | Internal battery |
  | dGPU | 🚫 Current native Catalina driver unsupported | NVIDIA® GeForce RTX™ 4070 Laptop GPU (321 AI TOPs) |
 
@@ -105,7 +111,7 @@ Current physical qualification: macOS Catalina 10.15.7 (19H15). ✅ = verified f
 - [x] Web Camera
 - [x] Battery percentage (efficiency and charging behavior still being qualified)
 - [x] Audio
-- [x] Eithenet
+- [x] Ethernet automatic negotiation, DHCP and wired connectivity (100 Mbps peer)
 - [ ] Native Thunderbolt 4 / USB4 tunneling (conventional USB data works)
   
 ## Issues & Solutions — current qualification pending
