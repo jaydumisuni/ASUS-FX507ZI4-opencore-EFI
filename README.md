@@ -48,7 +48,7 @@ All four physical USB ports negotiated **5 Gbps SuperSpeed simultaneously** usin
 ### Other current verified progress
 
 - Native Intel Wi-Fi autojoin, native CPU profile and keyboard illumination brightness were physically validated. Static blue keyboard lighting was also demonstrated; complete RGB colour/effects and native illumination OSD remain pending.
-- Touchpad cursor movement, gestures and physical click handling passed physical tests. Speaker output, volume/mute keys and webcam were also observed working.
+- Touchpad cursor movement, gestures and physical click handling passed physical tests. Speaker output, volume/mute keys and webcam were also observed working. The owner confirmed built-in microphone operation.
 - Native Iris Xe graphics acceleration/Metal, display brightness, external display routing, full AirDrop/Thunderbolt functionality, and battery efficiency/charging behavior remain under development. Battery reporting is not equivalent to qualified battery life.
 
 ## Updates (historical)
@@ -87,7 +87,7 @@ Current physical qualification: macOS Catalina 10.15.7 (19H15). ✅ = verified f
  | Ethernet | ⚠️ Driver attached; physical Ethernet link and throughput not yet qualified | Realtek 8111 Gigabit Ethernet |
  | Webcam | ✅ Camera physically confirmed working | Integrated 720P Webcam |
  | Audio | ✅ Speakers and volume/mute keys verified; other audio routes pending | Realtek HDA |
- | Microphone | ⚠️ Input endpoint detected; microphone recording not yet physically verified | Integrated Microphone |
+ | Microphone | ✅ Built-in microphone operation confirmed by owner | Integrated Microphone |
  | Internal Screen | ⚠️ 1920×1080 basic output verified; native acceleration, display brightness and 144Hz operation pending | 15.6" 1920x1080 144Hz |
  | Trackpad | ✅ Cursor, gestures and physical clicks verified; two-finger right-click works, Force Click disabled | I2C ELAN1201 |
  | Keyboard | ✅ Keyboard and volume keys working; illumination brightness verified | Integrated keyboard |
